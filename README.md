@@ -1,5 +1,9 @@
 # CRTO Notes
 
+Comprehensive quick-reference cheatsheet for red team operations using Cobalt Strike, covering C2 infrastructure, payload generation, defense evasion, initial access, persistence, privilege escalation, credential theft, lateral movement, pivoting, Kerberos abuse, ADCS exploitation, SCCM attacks, domain dominance, and forest trust attacks.
+
+---
+
 ## 1. Malware Essentials
 
 

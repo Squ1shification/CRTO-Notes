@@ -79,6 +79,8 @@ sudo systemctl status teamserver.service
 
 Launch the Cobalt Strike client (GUI) from a Windows or Linux workstation and connect to the Team Server:
 
+![Cobalt Strike connect dialog](../images/cs-connect-dialog.png)
+
 - **Host** — Team Server IP address
 - **Port** — the port displayed when the Team Server starts (default `50050`)
 - **User** — any alias for your operator name
@@ -103,6 +105,8 @@ The standard deployment pattern for real engagements uses multiple Team Servers,
 | **Post-Exploitation** | Active operator tasking — enumeration, lateral movement, credential theft. Most operator interaction happens here. |
 | **Long Haul** | Low-and-slow persistence channel with long sleep intervals. Designed to survive if the other servers are discovered. |
 
+
+![Distributed operations — staging, post-ex, and long haul team servers](../images/distributed-ops.png)
 
 The Cobalt Strike client can connect to all three servers simultaneously and aggregate sessions into a single view. If the post-exploitation server is discovered and blocked, the long haul server maintains access for re-engagement.
 
@@ -130,6 +134,7 @@ Egress listeners communicate directly through the network boundary to the Team S
 
 #### HTTP Listener Configuration
 
+![HTTP listener configuration](../images/http-listener.png)
 
 | Setting | Purpose |
 | --- | --- |
@@ -173,6 +178,8 @@ Example: `exit-50-25-1h` increases sleep to 1 hour after 25 failures, then exits
 #### DNS Listener Configuration
 
 
+![DNS listener configuration](../images/dns-listener.png)
+
 DNS listeners require NS record delegation so the Team Server is authoritative for one or more subdomains. Example DNS records for the domain `c2domain.com`:
 
 
@@ -208,6 +215,10 @@ P2P listeners do not communicate with the Team Server directly. Instead, they ch
 | --- | --- | --- |
 | **SMB** | Named pipe name (default: `msagent_##`, where `##` is random hex) | Must not clash with existing pipe names on the target. |
 | **TCP** | Port number and bind address | Bind to `0.0.0.0` for lateral movement; `127.0.0.1` for local privilege escalation. |
+
+![SMB listener configuration](../images/smb-listener.png)
+
+![TCP listener configuration](../images/tcp-listener.png)
 
 
 P2P Beacons must be linked to an egress Beacon after execution:
@@ -247,6 +258,10 @@ To remove a pivot listener, go to `Cobalt Strike > Listeners`, highlight it, and
 
 
 Beacon payloads are generated from the `Payloads` menu in the Cobalt Strike client. The generation pipeline patches listener configuration into the Beacon DLL, enables options like syscalls, prepends the reflective loader (customizable via the `BEACON_RDLL_GENERATE` Aggressor hook), and outputs the result as raw shellcode or patches it into an artifact template.
+
+![Payload Generator dialog](../images/payload-generator.png)
+
+![MS Office Macro generator](../images/macro-generator.png)
 
 
 ### Payload Formats
@@ -300,6 +315,10 @@ Beacon is a DLL paired with a reflective loader that maps it into memory without
 | **Stomped (Legacy)** | Stephen Fewer's ReflectiveLoader | DLL exports `ReflectiveLoader`. A shellcode stub overwrites the DOS header to jump to the loader. Requires the PE to export its loading function. |
 | **Prepended (4.11+)** | DoublePulsar (NSA/Shadow Brokers) | Loader is prepended to the PE. No DOS header modification, no export requirement. Supports encoding, encryption, and compression of the PE payload. |
 
+
+![Stomped vs prepended reflective loader layout](../images/reflective-loader-layout.png)
+
+![Reflective DLL loading process](../images/reflective-dll-loading.png)
 
 The prepended loader is more stealthy: no shellcode in the DOS header, no export requirement, and the PE can be obfuscated arbitrarily.
 
